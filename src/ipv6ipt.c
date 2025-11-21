@@ -104,6 +104,8 @@ int fs_ipt6_setup(void)
 
         {"ip6tables", "-w", "-t", "mangle", "-N", "FAKESIP_R", NULL},
 
+        {"ip6tables", "-w", "-t", "mangle", "-N", "FAKESIP_CONN", NULL},
+
         /*
             drop time-exceeded ICMP packets
         */
@@ -133,25 +135,28 @@ int fs_ipt6_setup(void)
         */
         {"ip6tables",
          "-w",
-         "-t",
-         "mangle",
-         "-A",
-         "FAKESIP_R",
-         "-p",
-         "udp",
-         "-m",
-         "connbytes",
-         "--connbytes",
-         "1:5",
-         "--connbytes-dir",
-         "both",
-         "--connbytes-mode",
-         "packets",
-         "-j",
-         "NFQUEUE",
+         "-t", "mangle",
+         "-A", "FAKESIP_R",
+         "-p", "udp",
+         "-m", "state",
+         "--state", "NEW,ESTABLISHED",
+         "-m", "recent",
+         "--name", "FAKESIP_CONN",
+         "--update",
+         "--rsource",
+         "--rdest",
+         "--hitcount", "1",
+         "--hitcount", "5",
+         "-j", "NFQUEUE",
          "--queue-bypass",
-         "--queue-num",
-         nfqnum_str,
+         "--queue-num", nfqnum_str,
+         "-m", "recent",
+         "--name", "FAKESIP_CONN",
+         "--update",
+         "--rsource",
+         "--rdest",
+         "--hitcount", "6",
+         "-j", "REMOVE",
          NULL}};
 
     ipt_cmds_cnt = sizeof(ipt_cmds) / sizeof(*ipt_cmds);
@@ -195,6 +200,8 @@ void fs_ipt6_cleanup(void)
     char *ipt_cmds[][32] = {
         {"ip6tables", "-w", "-t", "mangle", "-F", "FAKESIP_R", NULL},
 
+        {"ip6tables", "-w", "-t", "mangle", "-F", "FAKESIP_CONN", NULL},
+
         {"ip6tables", "-w", "-t", "mangle", "-F", "FAKESIP_S", NULL},
 
         {"ip6tables", "-w", "-t", "mangle", "-F", "FAKESIP_D", NULL},
@@ -206,6 +213,8 @@ void fs_ipt6_cleanup(void)
          "FAKESIP_D", NULL},
 
         {"ip6tables", "-w", "-t", "mangle", "-X", "FAKESIP_R", NULL},
+
+        {"ip6tables", "-w", "-t", "mangle", "-X", "FAKESIP_CONN", NULL},
 
         {"ip6tables", "-w", "-t", "mangle", "-X", "FAKESIP_S", NULL},
 
