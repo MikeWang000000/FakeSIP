@@ -91,7 +91,7 @@ int fs_ipt4_setup(void)
     char xmark_str[64], nfqnum_str[32];
     size_t i, ipt_cmds_cnt;
     int res;
-    char *ipt_cmds[][32] = {
+    char *ipt_cmds[][40] = {
         {"iptables", "-w", "-t", "mangle", "-N", "FAKESIP_S", NULL},
 
         {"iptables", "-w", "-t", "mangle", "-N", "FAKESIP_D", NULL},
