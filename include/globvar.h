@@ -28,7 +28,7 @@
 struct fs_context {
     int exit;
     FILE *logfp;
-    /* -b, -e, -h */ struct payload_info *plinfo;
+    /* -b, -u */ struct payload_info *plinfo;
     /* -0 */ int inbound;
     /* -1 */ int outbound;
     /* -4 */ int use_ipv4;
@@ -48,6 +48,8 @@ struct fs_context {
     /* -x */ uint32_t fwmask;
     /* -y */ int dynamic_pct;
     /* -z */ int use_iptables;
+    /* -p */ uint8_t *port_white;
+    /* -P */ uint8_t *port_black;
 };
 
 extern struct fs_context g_ctx;
